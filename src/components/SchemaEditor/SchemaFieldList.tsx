@@ -15,12 +15,16 @@ interface SchemaFieldListProps {
   onAddField: (newField: NewField) => void;
   onEditField: (name: string, updatedField: NewField) => void;
   onDeleteField: (name: string) => void;
+  rootSchema?: JSONSchemaType;
+  onRootSchemaChange?: (schema: JSONSchemaType) => void;
 }
 
 const SchemaFieldList: FC<SchemaFieldListProps> = ({
   schema,
   onEditField,
   onDeleteField,
+  rootSchema,
+  onRootSchemaChange,
 }) => {
   const t = useTranslation();
 
@@ -121,6 +125,8 @@ const SchemaFieldList: FC<SchemaFieldListProps> = ({
             handleRequiredChange(property.name, required)
           }
           onSchemaChange={(schema) => handleSchemaChange(property.name, schema)}
+          rootSchema={rootSchema || schema}
+          onRootSchemaChange={onRootSchemaChange}
         />
       ))}
     </div>

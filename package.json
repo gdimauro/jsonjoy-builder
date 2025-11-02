@@ -53,7 +53,7 @@
     "check": "biome check .",
     "fix": "biome check --fix --unsafe",
     "typecheck": "tsc --build --force",
-    "test": "node --test test/*.test.{js,ts}",
+  "test": "node --loader tsx --test test/jsonSchema.test.js test/jsonValidator.test.js test/schemaInference.test.js test/refEditing.test.js",
     "prepack": "npm run build"
   },
   "dependencies": {
@@ -102,7 +102,8 @@
     "sonner": "^2.0.7",
     "tailwindcss": "^4.1.12",
     "tailwindcss-animate": "^1.0.7",
-    "typescript": "^5.9.2"
+    "typescript": "^5.9.2",
+    "tsx": "^4.0.0"
   },
   "packageManager": "npm@10.9.3+sha512.e84875bb943e908557780f1eee5d9cfc7a67145730ae4b77ef10ccba30f96ded6096859af69ea3dc5b2fde60725d79aa247cbed9c12544c30bf28a4d4fbc4825"
 }

@@ -22,6 +22,8 @@ const ArrayEditor: React.FC<TypeEditorProps> = ({
   validationNode,
   onChange,
   depth = 0,
+  rootSchema,
+  onRootSchemaChange,
 }) => {
   const t = useTranslation();
   const [minItems, setMinItems] = useState<number | undefined>(
@@ -201,6 +203,8 @@ const ArrayEditor: React.FC<TypeEditorProps> = ({
           validationNode={validationNode}
           onChange={handleItemSchemaChange}
           depth={depth + 1}
+          rootSchema={rootSchema}
+          onRootSchemaChange={onRootSchemaChange}
         />
       </div>
     </div>

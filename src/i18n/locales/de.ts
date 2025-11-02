@@ -37,6 +37,8 @@ export const de: Translation = {
   fieldTypeObjectDescription: "Zum Gruppieren verwandter Felder",
   fieldTypeArrayLabel: "Liste",
   fieldTypeArrayDescription: "Für Sammlungen von Elementen",
+  fieldTypeRefLabel: "Referenz",
+  fieldTypeRefDescription: "Definition über $ref wiederverwenden",
 
   propertyDescriptionPlaceholder: "Beschreibung hinzufügen...",
   propertyDescriptionButton: "Beschreibung hinzufügen...",
@@ -120,6 +122,7 @@ export const de: Translation = {
   schemaTypeObject: "Objekt",
   schemaTypeString: "Text",
   schemaTypeNull: "Leer",
+  schemaTypeRef: "Referenz",
 
   inferrerTitle: "JSON-Schema ableiten",
   inferrerDescription:
@@ -151,4 +154,8 @@ export const de: Translation = {
   typeValidationErrorNegativeLength: "Längenwerte dürfen nicht negativ sein.",
   typeValidationErrorIntValue: "Der Wert muss eine ganze Zahl sein.",
   typeValidationErrorPositive: "Der Wert muss positiv sein.",
+  refPathLabel: "Referenzpfad",
+  refPathPlaceholder: "$ref-Pfad auswählen oder eingeben (z.B. #/$defs/User)",
+  refPathDescription:
+    "Aus gefundenen Definitionen wählen oder einen eigenen JSON Pointer eingeben.",
 };

@@ -38,6 +38,8 @@ export const ru: Translation = {
   fieldTypeObjectDescription: "Для группировки связанных полей вместе",
   fieldTypeArrayLabel: "Список",
   fieldTypeArrayDescription: "Для коллекций элементов",
+  fieldTypeRefLabel: "Ссылка",
+  fieldTypeRefDescription: "Повторное использование определения через $ref",
 
   propertyDescriptionPlaceholder: "Добавить описание...",
   propertyDescriptionButton: "Добавить описание...",
@@ -120,6 +122,7 @@ export const ru: Translation = {
   schemaTypeObject: "Объект",
   schemaTypeString: "Текст",
   schemaTypeNull: "Пусто",
+  schemaTypeRef: "Ссылка",
 
   inferrerTitle: "Вывести схему JSON",
   inferrerDescription:
@@ -153,4 +156,9 @@ export const ru: Translation = {
     "Значения длины не могут быть отрицательными.",
   typeValidationErrorIntValue: "Значение должно быть целым числом.",
   typeValidationErrorPositive: "Значение должно быть положительным.",
+  refPathLabel: "Путь ссылки",
+  refPathPlaceholder:
+    "Выберите или введите путь $ref (например #/$defs/User)",
+  refPathDescription:
+    "Выберите из найденных определений или введите собственный JSON Pointer.",
 };

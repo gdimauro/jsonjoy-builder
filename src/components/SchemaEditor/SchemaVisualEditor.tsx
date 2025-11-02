@@ -136,6 +136,8 @@ const SchemaVisualEditor: FC<SchemaVisualEditorProps> = ({
             onAddField={handleAddField}
             onEditField={handleEditField}
             onDeleteField={handleDeleteField}
+            rootSchema={schema}
+            onRootSchemaChange={onChange}
           />
         )}
       </div>

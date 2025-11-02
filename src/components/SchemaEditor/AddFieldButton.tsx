@@ -212,6 +212,7 @@ const AddFieldButton: FC<AddFieldButtonProps> = ({
                     {fieldType === "boolean" && "true"}
                     {fieldType === "object" && '{ "key": "value" }'}
                     {fieldType === "array" && '["item1", "item2"]'}
+                    {fieldType === "ref" && '{"$ref": "#/$defs/YourType"}'}
                   </code>
                 </div>
               </div>

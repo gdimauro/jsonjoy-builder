@@ -202,6 +202,19 @@ export interface Translation {
   readonly fieldTypeArrayDescription: string;
 
   /**
+   * The translation for the key `fieldTypeRefLabel`. English default is:
+   *
+   * > Reference
+   */
+  readonly fieldTypeRefLabel: string;
+  /**
+   * The translation for the key `fieldTypeRefDescription`. English default is:
+   *
+   * > Reuse a definition via $ref
+   */
+  readonly fieldTypeRefDescription: string;
+
+  /**
    * The translation for the key `propertyDescriptionPlaceholder`. English default is:
    *
    * > Add description...
@@ -585,6 +598,31 @@ export interface Translation {
    * > Empty
    */
   readonly schemaTypeNull: string;
+  /**
+   * The translation for the key `schemaTypeRef`. English default is:
+   *
+   * > Reference
+   */
+  readonly schemaTypeRef: string;
+
+  /**
+   * The translation for the key `refPathLabel`. English default is:
+   *
+   * > Reference Path
+   */
+  readonly refPathLabel: string;
+  /**
+   * The translation for the key `refPathPlaceholder`. English default is:
+   *
+   * > Select or enter a $ref path (e.g. #/$defs/User)
+   */
+  readonly refPathPlaceholder: string;
+  /**
+   * The translation for the key `refPathDescription`. English default is:
+   *
+   * > Choose from discovered definitions or type a custom JSON Pointer.
+   */
+  readonly refPathDescription: string;
 
   /**
    * The translation for the key `schemaEditorTitle`. English default is:

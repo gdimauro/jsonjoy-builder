@@ -1,10 +1,6 @@
 import { lazy, Suspense } from "react";
-import type {
-  JSONSchema,
-  ObjectJSONSchema,
-  SchemaType,
-} from "../../types/jsonSchema.ts";
-import { withObjectSchema } from "../../types/jsonSchema.ts";
+import type { JSONSchema, ObjectJSONSchema } from "../../types/jsonSchema.ts";
+import { getEffectiveSchemaType } from "../../types/jsonSchema.ts";
 import type { ValidationTreeNode } from "../../types/validation.ts";
 
 // Lazy load specific type editors to avoid circular dependencies
@@ -13,12 +9,15 @@ const NumberEditor = lazy(() => import("./types/NumberEditor.tsx"));
 const BooleanEditor = lazy(() => import("./types/BooleanEditor.tsx"));
 const ObjectEditor = lazy(() => import("./types/ObjectEditor.tsx"));
 const ArrayEditor = lazy(() => import("./types/ArrayEditor.tsx"));
+const RefEditor = lazy(() => import("./types/RefEditor.tsx"));
 
 export interface TypeEditorProps {
   schema: JSONSchema;
   validationNode: ValidationTreeNode | undefined;
   onChange: (schema: ObjectJSONSchema) => void;
   depth?: number;
+  rootSchema?: JSONSchema; // for $ref suggestions
+  onRootSchemaChange?: (schema: JSONSchema) => void; // for inline ref target edits
 }
 
 const TypeEditor: React.FC<TypeEditorProps> = ({
@@ -26,16 +25,14 @@ const TypeEditor: React.FC<TypeEditorProps> = ({
   validationNode,
   onChange,
   depth = 0,
+  rootSchema,
+  onRootSchemaChange,
 }) => {
-  const type = withObjectSchema(
-    schema,
-    (s) => (s.type || "object") as SchemaType,
-    "string" as SchemaType,
-  );
+  const effectiveType = getEffectiveSchemaType(schema);
 
   return (
     <Suspense fallback={<div>Loading editor...</div>}>
-      {type === "string" && (
+      {effectiveType === "string" && (
         <StringEditor
           schema={schema}
           onChange={onChange}
@@ -43,7 +40,7 @@ const TypeEditor: React.FC<TypeEditorProps> = ({
           validationNode={validationNode}
         />
       )}
-      {type === "number" && (
+      {effectiveType === "number" && (
         <NumberEditor
           schema={schema}
           onChange={onChange}
@@ -51,7 +48,7 @@ const TypeEditor: React.FC<TypeEditorProps> = ({
           validationNode={validationNode}
         />
       )}
-      {type === "integer" && (
+      {effectiveType === "integer" && (
         <NumberEditor
           schema={schema}
           onChange={onChange}
@@ -60,7 +57,7 @@ const TypeEditor: React.FC<TypeEditorProps> = ({
           integer
         />
       )}
-      {type === "boolean" && (
+      {effectiveType === "boolean" && (
         <BooleanEditor
           schema={schema}
           onChange={onChange}
@@ -68,20 +65,33 @@ const TypeEditor: React.FC<TypeEditorProps> = ({
           validationNode={validationNode}
         />
       )}
-      {type === "object" && (
+      {effectiveType === "object" && (
         <ObjectEditor
           schema={schema}
           onChange={onChange}
           depth={depth}
           validationNode={validationNode}
+          rootSchema={rootSchema}
+          onRootSchemaChange={onRootSchemaChange}
         />
       )}
-      {type === "array" && (
+      {effectiveType === "array" && (
         <ArrayEditor
           schema={schema}
           onChange={onChange}
           depth={depth}
           validationNode={validationNode}
+          rootSchema={rootSchema}
+          onRootSchemaChange={onRootSchemaChange}
+        />
+      )}
+      {effectiveType === "ref" && (
+        <RefEditor
+          schema={schema}
+          onChange={onChange}
+          rootSchema={rootSchema || schema}
+          onRootSchemaChange={onRootSchemaChange}
+          depth={depth}
         />
       )}
     </Suspense>

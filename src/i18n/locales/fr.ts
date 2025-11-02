@@ -38,6 +38,8 @@ export const fr: Translation = {
   fieldTypeObjectDescription: "Pour regrouper des champs connexes",
   fieldTypeArrayLabel: "Liste",
   fieldTypeArrayDescription: "Pour les collections d'éléments",
+  fieldTypeRefLabel: "Référence",
+  fieldTypeRefDescription: "Réutiliser une définition via $ref",
 
   propertyDescriptionPlaceholder: "Ajouter une description...",
   propertyDescriptionButton: "Ajouter une description...",
@@ -121,6 +123,7 @@ export const fr: Translation = {
   schemaTypeObject: "Objet",
   schemaTypeString: "Texte",
   schemaTypeNull: "Vide",
+  schemaTypeRef: "Référence",
 
   inferrerTitle: "Déduire le schéma JSON",
   inferrerDescription:
@@ -154,4 +157,9 @@ export const fr: Translation = {
     "Les valeurs de longueur ne peuvent pas être négatives.",
   typeValidationErrorIntValue: "La valeur doit être un nombre entier.",
   typeValidationErrorPositive: "La valeur doit être positive.",
+  refPathLabel: "Chemin de référence",
+  refPathPlaceholder:
+    "Sélectionnez ou saisissez un chemin $ref (ex. #/$defs/Utilisateur)",
+  refPathDescription:
+    "Choisissez parmi les définitions détectées ou saisissez un JSON Pointer personnalisé.",
 };

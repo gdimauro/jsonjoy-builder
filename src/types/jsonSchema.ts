@@ -1,6 +1,9 @@
 import { z } from "zod";
 
 // Core definitions
+// NOTE: We introduce a pseudo simple type 'ref' to represent a $ref-only schema in the editor.
+// JSON Schema itself does not define a type value 'ref'; when selected we will emit just {$ref: "..."}.
+// Internally we keep 'ref' in the union to drive UI selection, but ensure we never persist type:"ref".
 const simpleTypes = [
   "string",
   "number",
@@ -9,6 +12,7 @@ const simpleTypes = [
   "object",
   "array",
   "null",
+  "ref",
 ] as const;
 
 // Define base schema first - Zod is the source of truth
@@ -172,4 +176,22 @@ export function withObjectSchema<T>(
   defaultValue: T,
 ): T {
   return isObjectSchema(schema) ? fn(schema) : defaultValue;
+}
+
+/**
+ * Derive the effective editor type for a schema. If a $ref is present we treat it as 'ref'.
+ * This never asserts that a schema must have a 'type' when $ref is used.
+ */
+export function getEffectiveSchemaType(schema: JSONSchema): SchemaType {
+  if (!isObjectSchema(schema)) return "object"; // boolean schema acts like empty object for editor
+  // Any schema containing a $ref key (even empty string placeholder) is edited as a reference.
+  if (Object.prototype.hasOwnProperty.call(schema, "$ref")) return "ref";
+  const t = schema.type;
+  if (!t) return "object";
+  if (Array.isArray(t)) {
+    // Prefer first non-null simple type; if none fallback to object
+    const first = t.find((x) => x !== undefined) as SchemaType | undefined;
+    return (first || "object") as SchemaType;
+  }
+  return t as SchemaType;
 }

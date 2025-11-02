@@ -16,6 +16,8 @@ const ObjectEditor: React.FC<TypeEditorProps> = ({
   validationNode,
   onChange,
   depth = 0,
+  rootSchema,
+  onRootSchemaChange,
 }) => {
   const t = useTranslation();
 
@@ -130,6 +132,8 @@ const ObjectEditor: React.FC<TypeEditorProps> = ({
                 handlePropertySchemaChange(property.name, schema)
               }
               depth={depth}
+              rootSchema={rootSchema}
+              onRootSchemaChange={onRootSchemaChange}
             />
           ))}
         </div>

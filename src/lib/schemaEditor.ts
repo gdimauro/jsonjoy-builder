@@ -109,6 +109,14 @@ export function updateArrayItems(
  */
 export function createFieldSchema(field: NewField): JSONSchema {
   const { type, description, validation } = field;
+  // For pseudo 'ref' type we expect validation to carry a $ref property (or we create an empty placeholder)
+  if (type === "ref") {
+    const refPath = isObjectSchema(validation) && (validation as any).$ref;
+    return {
+      ...(description ? { description } : {}),
+      ...(refPath ? { $ref: refPath } : { $ref: "#/" }),
+    };
+  }
   if (isObjectSchema(validation)) {
     return {
       type,
@@ -172,4 +180,109 @@ export function hasChildren(schema: JSONSchema): boolean {
   }
 
   return false;
+}
+
+/**
+ * Decode a single JSON Pointer segment (handling ~0 and ~1 escapes)
+ */
+export function decodePointerSegment(segment: string): string {
+  return segment.replace(/~1/g, "/").replace(/~0/g, "~");
+}
+
+/**
+ * Resolve a JSON Pointer (limited to #/$defs/... and #/properties/... paths) against a root schema.
+ * Returns the targeted schema or undefined if the pointer cannot be resolved.
+ * Supports nested traversals like: #/$defs/User/properties/address
+ */
+export function resolvePointer(root: JSONSchema, pointer: string): JSONSchema | undefined {
+  if (!isObjectSchema(root)) return undefined;
+  if (!pointer || pointer === "#" || pointer === "#/") return root;
+  if (!pointer.startsWith("#/")) return undefined; // only support fragment-rooted pointers
+  const segments = pointer.slice(2).split("/").map(decodePointerSegment).filter((s) => s.length > 0);
+  let current: JSONSchema = root;
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    if (!isObjectSchema(current)) return undefined;
+    if (seg === "$defs") {
+      const key = segments[++i];
+      if (!key) return undefined;
+      current = current.$defs ? current.$defs[key] : undefined;
+      if (current === undefined) return undefined;
+      continue;
+    }
+    if (seg === "properties") {
+      const key = segments[++i];
+      if (!key) return undefined;
+      current = current.properties ? current.properties[key] : undefined;
+      if (current === undefined) return undefined;
+      continue;
+    }
+    // Unsupported segment path type
+    return undefined;
+  }
+  return current;
+}
+
+/**
+ * Immutable update of the schema targeted by the pointer. Returns a NEW root schema.
+ * If pointer cannot be resolved, returns the original root unchanged.
+ */
+export function updatePointer(root: JSONSchema, pointer: string, updatedTarget: JSONSchema): JSONSchema {
+  if (!isObjectSchema(root)) return root;
+  if (!pointer || pointer === "#" || pointer === "#/") {
+    // Replace root entirely
+    return updatedTarget;
+  }
+  if (!pointer.startsWith("#/")) return root;
+  const segmentsRaw = pointer.slice(2).split("/").filter((s) => s.length > 0);
+  const segments = segmentsRaw.map(decodePointerSegment);
+  // We will clone on the path we traverse.
+  const newRoot = copySchema(root);
+  let current: any = newRoot; // always object schema along path
+  let parentContainer: Record<string, JSONSchema> | undefined;
+  let parentKey: string | undefined;
+  for (let i = 0; i < segments.length; i++) {
+    const seg = segments[i];
+    if (!isObjectSchema(current)) return root; // bail; original root unchanged
+    if (seg === "$defs") {
+      const key = segments[++i];
+      if (!key) return root;
+      current.$defs = { ...(current.$defs || {}) };
+      if (!Object.prototype.hasOwnProperty.call(current.$defs, key)) {
+        // Cannot create missing target when updating; bail
+        return root;
+      }
+      // Clone next level
+      const nextVal = current.$defs[key];
+      if (isObjectSchema(nextVal)) {
+        current.$defs[key] = copySchema(nextVal);
+      }
+      parentContainer = current.$defs;
+      parentKey = key;
+      current = current.$defs[key];
+      continue;
+    }
+    if (seg === "properties") {
+      const key = segments[++i];
+      if (!key) return root;
+      current.properties = { ...(current.properties || {}) };
+      if (!Object.prototype.hasOwnProperty.call(current.properties, key)) {
+        return root;
+      }
+      const nextVal = current.properties[key];
+      if (isObjectSchema(nextVal)) {
+        current.properties[key] = copySchema(nextVal);
+      }
+      parentContainer = current.properties;
+      parentKey = key;
+      current = current.properties[key];
+      continue;
+    }
+    // Unsupported path segment
+    return root;
+  }
+  if (parentContainer && parentKey) {
+    parentContainer[parentKey] = updatedTarget;
+  }
+  return newRoot;
 }

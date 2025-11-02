@@ -36,6 +36,8 @@ export const en: Translation = {
   fieldTypeObjectDescription: "For grouping related fields together",
   fieldTypeArrayLabel: "List",
   fieldTypeArrayDescription: "For collections of items",
+  fieldTypeRefLabel: "Reference",
+  fieldTypeRefDescription: "Reuse a definition via $ref",
 
   propertyDescriptionPlaceholder: "Add description...",
   propertyDescriptionButton: "Add description...",
@@ -117,6 +119,7 @@ export const en: Translation = {
   schemaTypeObject: "Object",
   schemaTypeString: "Text",
   schemaTypeNull: "Empty",
+  schemaTypeRef: "Reference",
 
   inferrerTitle: "Infer JSON Schema",
   inferrerDescription:
@@ -148,4 +151,8 @@ export const en: Translation = {
   typeValidationErrorNegativeLength: "Length values cannot be negative.",
   typeValidationErrorIntValue: "Value must be an integer.",
   typeValidationErrorPositive: "Value must be positive.",
+  refPathLabel: "Reference Path",
+  refPathPlaceholder: "Select or enter a $ref path (e.g. #/$defs/User)",
+  refPathDescription:
+    "Choose from discovered definitions or type a custom JSON Pointer.",
 };

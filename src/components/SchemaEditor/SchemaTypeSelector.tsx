@@ -42,6 +42,11 @@ const typeOptions: TypeOption[] = [
     label: "fieldTypeArrayLabel",
     description: "fieldTypeArrayDescription",
   },
+  {
+    id: "ref",
+    label: "fieldTypeRefLabel",
+    description: "fieldTypeRefDescription",
+  },
 ];
 
 const SchemaTypeSelector: FC<SchemaTypeSelectorProps> = ({

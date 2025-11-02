@@ -17,6 +17,7 @@ const typeOptions: SchemaType[] = [
   "object",
   "array",
   "null",
+  "ref",
 ];
 
 export const TypeDropdown: React.FC<TypeDropdownProps> = ({

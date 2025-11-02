@@ -23,6 +23,8 @@ export const getTypeColor = (type: SchemaType): string => {
       return "text-pink-500 bg-pink-50";
     case "null":
       return "text-gray-500 bg-gray-50";
+    case "ref":
+      return "text-cyan-600 bg-cyan-50";
   }
 };
 
@@ -42,5 +44,7 @@ export const getTypeLabel = (t: Translation, type: SchemaType): string => {
       return t.schemaTypeArray;
     case "null":
       return t.schemaTypeNull;
+    case "ref":
+      return t.schemaTypeRef;
   }
 };

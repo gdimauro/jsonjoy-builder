@@ -3,15 +3,11 @@ import { useEffect, useState } from "react";
 import { Input } from "../../components/ui/input.tsx";
 import { useTranslation } from "../../hooks/use-translation.ts";
 import { cn } from "../../lib/utils.ts";
-import type {
-  JSONSchema,
-  ObjectJSONSchema,
-  SchemaType,
-} from "../../types/jsonSchema.ts";
+import type { JSONSchema, ObjectJSONSchema } from "../../types/jsonSchema.ts";
 import {
   asObjectSchema,
   getSchemaDescription,
-  withObjectSchema,
+  getEffectiveSchemaType,
 } from "../../types/jsonSchema.ts";
 import type { ValidationTreeNode } from "../../types/validation.ts";
 import { Badge } from "../ui/badge.tsx";
@@ -28,6 +24,8 @@ export interface SchemaPropertyEditorProps {
   onRequiredChange: (required: boolean) => void;
   onSchemaChange: (schema: ObjectJSONSchema) => void;
   depth?: number;
+  rootSchema?: JSONSchema;
+  onRootSchemaChange?: (schema: JSONSchema) => void;
 }
 
 export const SchemaPropertyEditor: React.FC<SchemaPropertyEditorProps> = ({
@@ -40,6 +38,8 @@ export const SchemaPropertyEditor: React.FC<SchemaPropertyEditorProps> = ({
   onRequiredChange,
   onSchemaChange,
   depth = 0,
+  rootSchema,
+  onRootSchemaChange,
 }) => {
   const t = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -47,11 +47,7 @@ export const SchemaPropertyEditor: React.FC<SchemaPropertyEditorProps> = ({
   const [isEditingDesc, setIsEditingDesc] = useState(false);
   const [tempName, setTempName] = useState(name);
   const [tempDesc, setTempDesc] = useState(getSchemaDescription(schema));
-  const type = withObjectSchema(
-    schema,
-    (s) => (s.type || "object") as SchemaType,
-    "object" as SchemaType,
-  );
+  const type = getEffectiveSchemaType(schema);
 
   // Update temp values when props change
   useEffect(() => {
@@ -169,13 +165,26 @@ export const SchemaPropertyEditor: React.FC<SchemaPropertyEditorProps> = ({
 
             {/* Type display */}
             <div className="flex items-center gap-2 justify-end shrink-0">
+              {type === "ref" && (
+                <span className="text-[10px] font-mono text-muted-foreground max-w-[140px] truncate" title={asObjectSchema(schema).$ref || ""}>
+                  {(asObjectSchema(schema).$ref || "")}
+                </span>
+              )}
               <TypeDropdown
                 value={type}
                 onChange={(newType) => {
-                  onSchemaChange({
-                    ...asObjectSchema(schema),
-                    type: newType,
-                  });
+                  const base = { ...asObjectSchema(schema) } as any;
+                  if (newType === "ref") {
+                    // Remove existing type, ensure $ref field present
+                    delete base.type;
+                    base.$ref = base.$ref || "#/";
+                    onSchemaChange(base);
+                  } else {
+                    // Switching away from ref
+                    if (base.$ref) delete base.$ref;
+                    base.type = newType;
+                    onSchemaChange(base);
+                  }
                 }}
               />
 
@@ -227,6 +236,8 @@ export const SchemaPropertyEditor: React.FC<SchemaPropertyEditorProps> = ({
             validationNode={validationNode}
             onChange={handleSchemaUpdate}
             depth={depth + 1}
+            rootSchema={rootSchema}
+            onRootSchemaChange={onRootSchemaChange}
           />
         </div>
       )}
